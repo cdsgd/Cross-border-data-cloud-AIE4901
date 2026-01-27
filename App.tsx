@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-
+import { generateQRCode } from './qrcodeApi';
 // 1. 引入刚才创建的登记页面组件
 import RegistrationScreen from './screen/RegistrationScreen';
 
@@ -28,8 +28,8 @@ function AppContent() {
 
   return (
     <View style={[
-      styles.container, 
-      { 
+      styles.container,
+      {
         // 使用安全区域插值，确保内容不会被刘海屏或底栏遮挡
         paddingTop: safeAreaInsets.top,
         paddingBottom: safeAreaInsets.bottom,

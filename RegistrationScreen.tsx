@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
-
+import { generateQRCode } from './qrcodeApi';
 const RegistrationScreen = () => {
   const [name, setName] = useState('');
   const [hkid, setHkid] = useState('');
   const [policyNum, setPolicyNum] = useState('');
 
   // 验证逻辑：检查必填项和香港身份证格式
-  const handleVerify = () => {
+  const handleVerify = async () => {
     // 1. 必填项检查 [cite: 76, 123]
     if (!name || !hkid || !policyNum) {
       Alert.alert('提示', '请完整填写所有信息');
@@ -21,20 +21,38 @@ const RegistrationScreen = () => {
       return;
     }
 
-    // 3. 准备调用 API [cite: 123, 160]
+    // 3. 准备调用 API
     console.log('正在验证保单...', { name, hkid, policyNum });
-    Alert.alert('验证中', '正在通过 HKEdge API 校验您的保单信息...');
-  };
+    Alert.alert('验证中', '正在通过 HKEdge API 校验保单并生成二维码...');
+    try {
+      // 插入您的代码逻辑
+      const qrData = await generateQRCode({
+        patient_id: hkid,      // 使用用户输入的身份证
+        hospital_id: 'H001',   // 示例医院ID
+        client_id: 'YOUR_CLIENT_ID',
+        client_secret: 'YOUR_SECRET',
+        request_id: 'req_' + Date.now(),
+        timestamp: Date.now(),
+        nonce: Math.random().toString(36).substring(7),
+      });
 
+      console.log('QR Image URL:', qrData.qr_image_url);
+      Alert.alert('生成成功', `二维码已生成: ${qrData.qr_image_url}`);
+
+    } catch (err) {
+      console.error(err);
+      Alert.alert('生成失败', '请检查网络或参数');
+    }
+  };
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.header}>個人信息</Text>
-      
+
       <View style={styles.inputGroup}>
         <Text style={styles.label}>中文姓名</Text>
-        <TextInput 
-          style={styles.input} 
-          placeholder="请输入姓名" 
+        <TextInput
+          style={styles.input}
+          placeholder="请输入姓名"
           value={name}
           onChangeText={setName}
         />
@@ -42,9 +60,9 @@ const RegistrationScreen = () => {
 
       <View style={styles.inputGroup}>
         <Text style={styles.label}>香港身份證</Text>
-        <TextInput 
-          style={styles.input} 
-          placeholder="例如: A123456(7)" 
+        <TextInput
+          style={styles.input}
+          placeholder="例如: A123456(7)"
           value={hkid}
           onChangeText={(text) => setHkid(text.toUpperCase())} // 自动转大写
         />
@@ -54,9 +72,9 @@ const RegistrationScreen = () => {
 
       <View style={styles.inputGroup}>
         <Text style={styles.label}>保單號碼</Text>
-        <TextInput 
-          style={styles.input} 
-          placeholder="请输入保单号" 
+        <TextInput
+          style={styles.input}
+          placeholder="请输入保单号"
           value={policyNum}
           onChangeText={setPolicyNum}
         />
